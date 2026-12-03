@@ -404,17 +404,17 @@ document.addEventListener('pointermove',e=>{const c=e.target.closest('.case');if
 const cv=$('#bg'),cx=cv.getContext('2d');let pts=[],mx=-999,my=-999;const DPR=Math.min(2,devicePixelRatio||1);
 const size=()=>{cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;const n=Math.round(Math.min(80,innerWidth*innerHeight/18000));pts=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.6+.4,m:Math.random()<.35}))};
 const ro=new ResizeObserver(size);ro.observe(document.documentElement);
-const tick=()=>{cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,innerWidth,innerHeight);const off=(scrollY*.08)%innerHeight;
- for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<140&&d>0){p.x+=dx/d*.8;p.y+=dy/d*.8}}
+let lastT=0;const tick=(t)=>{const dt=lastT?Math.min(3,(t-lastT)/16.667):1;lastT=t;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,innerWidth,innerHeight);const off=(scrollY*.08)%innerHeight;
+ for(const p of pts){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<140&&d>0){p.x+=dx/d*.8*dt;p.y+=dy/d*.8*dt}}
  for(let i=0;i<pts.length;i++){const a=pts[i];const ay=(a.y-off+innerHeight)%innerHeight;for(let j=i+1;j<pts.length;j++){const b=pts[j];const by=(b.y-off+innerHeight)%innerHeight;const d=Math.hypot(a.x-b.x,ay-by);if(d<120){cx.strokeStyle=`rgba(167,139,250,${(1-d/120)*.18})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,ay);cx.lineTo(b.x,by);cx.stroke()}}cx.fillStyle=a.m?'rgba(255,47,179,.8)':'rgba(196,181,253,.7)';cx.beginPath();cx.arc(a.x,ay,a.r,0,7);cx.fill()}
  if(!document.hidden)requestAnimationFrame(tick)};
 if(!RM)requestAnimationFrame(tick);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!RM)requestAnimationFrame(tick)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!RM){lastT=0;requestAnimationFrame(tick)}});
 
 /* ---------- own cursor + magnet ---------- */
 if(FINE&&!RM){document.documentElement.classList.add('cur');const cd=$('#cd'),cr=$('#cr');let rx=0,ry=0;
  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;cd.style.transform=`translate(${mx}px,${my}px)`;cr.classList.toggle('h',!!e.target.closest('a,button'))});
- const loop=()=>{rx+=(mx-rx)*.18;ry+=(my-ry)*.18;cr.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)};loop();
+ let lt=0;const loop=(t=0)=>{const dt=lt?Math.min(3,(t-lt)/16.667):1;lt=t;const k=1-Math.pow(.82,dt);rx+=(mx-rx)*k;ry+=(my-ry)*k;cr.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)};loop();
  document.querySelectorAll('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')})}
 
 /* ---------- header + progress ---------- */
