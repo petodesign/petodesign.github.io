@@ -71,6 +71,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.7}
 .opt[aria-pressed=true] .k span{display:none}
 .opt b{font-size:17px;padding-left:30px}
 .opt small{color:var(--mut);font-size:14px;line-height:1.6}
+.opt .vis svg{direction:ltr}
 .opt .vis{height:92px;border-radius:12px;background:#0d0716;border:1px solid var(--line);display:grid;place-items:center;margin-bottom:6px;overflow:hidden}
 .opt .brands{font:600 12.5px "Readex Pro";color:#f0c5ff;direction:ltr;text-align:right}
 /* chips */
@@ -117,6 +118,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.7}
 .nav .in2{width:100%;max-width:760px;display:flex;align-items:center;gap:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 26px;border-radius:99px;border:0;font:600 16px "Readex Pro",sans-serif;cursor:pointer;color:#fff;background:var(--grad);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 10px 30px -10px #ff2fb3aa;transition:transform .2s,opacity .2s;min-height:50px;white-space:nowrap}
 .btn:active{transform:scale(.97)}
+.btn{text-decoration:none}
 .btn.ghost{background:rgba(21,11,32,.8);border:1.5px solid var(--line);box-shadow:none}
 .btn[disabled]{opacity:.6;cursor:wait}
 .hint{color:var(--mut);font-size:13px;margin-inline-start:auto;display:flex;align-items:center;gap:6px}
@@ -210,10 +212,10 @@ const V={
 const COUNTRIES=['السعودية','مصر','الإمارات','الكويت','قطر','البحرين','عُمان','الأردن','المغرب','أونلاين لكل الدول'];
 const SW=[['أسود','#111'],['أبيض','#f5f5f5'],['رمادي','#8a8a8a'],['أحمر','#e23b3b'],['برتقالي','#f28a1c'],['أصفر','#f5cc2a'],['أخضر','#2fb36b'],['زيتي','#6b7a2f'],['تركواز','#1fb8b0'],['أزرق','#2f6de0'],['كحلي','#1c2a5a'],['بنفسجي','#8b5cf6'],['وردي','#ff5fa8'],['بيج','#d9c3a0'],['بني','#7a4a2a'],['ذهبي','#c9a24a']];
 const BUDGET={
- 'ريال سعودي':['أقل من 500','500 – 1,000','1,000 – 2,500','2,500 – 5,000','أكتر من 5,000'],
- 'جنيه مصري':['أقل من 3,000','3,000 – 7,000','7,000 – 15,000','15,000 – 30,000','أكتر من 30,000'],
- 'درهم إماراتي':['أقل من 500','500 – 1,000','1,000 – 2,500','2,500 – 5,000','أكتر من 5,000'],
- 'دولار أمريكي':['أقل من 150','150 – 300','300 – 700','700 – 1,500','أكتر من 1,500']};
+ 'ريال سعودي':['أقل من 500','من 500 لـ 1,000','من 1,000 لـ 2,500','من 2,500 لـ 5,000','أكتر من 5,000'],
+ 'جنيه مصري':['أقل من 3,000','من 3,000 لـ 7,000','من 7,000 لـ 15,000','من 15,000 لـ 30,000','أكتر من 30,000'],
+ 'درهم إماراتي':['أقل من 500','من 500 لـ 1,000','من 1,000 لـ 2,500','من 2,500 لـ 5,000','أكتر من 5,000'],
+ 'دولار أمريكي':['أقل من 150','من 150 لـ 300','من 300 لـ 700','من 700 لـ 1,500','أكتر من 1,500']};
 
 const Q=[
  {id:'name',t:'text',h:'إيه اسم الشركة أو البراند؟',s:'الاسم زي ما هتحب يظهر للناس.',ph:'اكتب الاسم هنا',ex:'Bean Street Coffee · عيادات بسمة لطب الأسنان · Nexa Software',k:'اسم الشركة'},
@@ -271,7 +273,7 @@ function body(q){
  case 'comp':{const list=(v&&v.length>=3)?v:[...(v||[]),...Array(3).fill({n:'',u:''})].slice(0,Math.max(3,(v||[]).length));return `<div id="comps">${list.map((c,i)=>compRow(c,i,list.length)).join('')}</div><button type="button" class="add" id="addc" data-b="add">+ أضف منافس كمان</button>${err(q.id)}<div class="ex" data-b="hint">Blue Bottle Coffee · bluebottlecoffee.com  —  أو صفحة زي instagram.com/brandname</div>`}
  case 'love':{const l=v||{};return `<div class="f" data-b="field"><label class="l" for="i-ln">اسم البراند</label><input class="in" id="i-ln" value="${esc(l.n||'')}" placeholder="مثلًا: براند عالمي أو محلي" autocomplete="off"></div><div class="f" data-b="field"><label class="l" for="i-lw">إيه اللي عاجبك فيه؟</label><textarea class="in" id="i-lw" placeholder="اللوجو، الألوان، الإحساس…">${esc(l.w||'')}</textarea></div>${err(q.id)}${ex(q.ex)}`}
  case 'pair':{const p=v||{};return `<div class="f" data-b="field"><label class="l" for="i-pa">✅ ${q.a.l}</label><input class="in" id="i-pa" value="${esc(p.a||'')}" placeholder="${q.a.ph}" autocomplete="off">${ex(q.a.ex)}</div><div class="f" data-b="field"><label class="l" for="i-pb">⛔ ${q.b.l}</label><input class="in" id="i-pb" value="${esc(p.b||'')}" placeholder="${q.b.ph}" autocomplete="off">${ex(q.b.ex)}</div>${err(q.id)}`}
- case 'budget':{const b=v||{cur:'ريال سعودي'};return `<div class="sugg" data-b="options" id="curs">${Object.keys(BUDGET).map(c=>`<button type="button" class="sg" data-cur="${c}" style="${b.cur===c?'border-style:solid;border-color:var(--mag);color:var(--ink)':''}">${c}</button>`).join('')}</div><div class="opts" id="o-budget" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${BUDGET[b.cur].map((r,i)=>optHTML(q,[r,b.cur],i,b.r===r)).join('')}</div><div class="f" data-b="field"><label class="l" for="i-bn">رقم تقريبي (${b.cur})</label><input class="in ltr" id="i-bn" inputmode="numeric" value="${esc(b.n||'')}" placeholder="اكتب رقم" autocomplete="off"></div>${err(q.id)}${ex('(${b.cur}) المدى: '+(BUDGET[b.cur][2])+'، والرقم التقريبي: '+BUDGET[b.cur][2].split('–')[0].trim())}`}
+ case 'budget':{const b=v||{cur:'ريال سعودي'};return `<div class="sugg" data-b="options" id="curs">${Object.keys(BUDGET).map(c=>`<button type="button" class="sg" data-cur="${c}" style="${b.cur===c?'border-style:solid;border-color:var(--mag);color:var(--ink)':''}">${c}</button>`).join('')}</div><div class="opts" id="o-budget" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${BUDGET[b.cur].map((r,i)=>optHTML(q,[r,b.cur],i,b.r===r)).join('')}</div><div class="f" data-b="field"><label class="l" for="i-bn">رقم تقريبي (${b.cur})</label><input class="in ltr" id="i-bn" inputmode="numeric" value="${esc(b.n||'')}" placeholder="اكتب رقم" autocomplete="off"></div>${err(q.id)}${ex('المدى: '+BUDGET[b.cur][2]+' '+b.cur+'، والرقم التقريبي: '+BUDGET[b.cur][2].replace(/^من\s*/,'').split(' لـ')[0]+' '+b.cur)}`}
  case 'contact':{const c=v||{};return `<div class="f" data-b="field"><label class="l" for="i-cn">الاسم</label><input class="in" id="i-cn" value="${esc(c.n||'')}" placeholder="اسمك" autocomplete="name"></div><div class="f" data-b="field"><label class="l" for="i-cw">رقم الواتساب (بكود الدولة)</label><input class="in ltr" id="i-cw" type="tel" inputmode="tel" value="${esc(c.w||'')}" placeholder="+966 5x xxx xxxx" autocomplete="tel"></div><div class="f" data-b="field"><label class="l" for="i-ce">الإيميل</label><input class="in ltr" id="i-ce" type="email" inputmode="email" value="${esc(c.e||'')}" placeholder="name@example.com" autocomplete="email"></div><input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">${err(q.id)}${ex('سارة أحمد · ‎+20 10 1234 5678 · sara@example.com')}`}
  }
 }
