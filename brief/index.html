@@ -326,7 +326,7 @@ function check(q){
  if(msg){e.textContent=msg;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
   bad.forEach(id=>{const el=document.getElementById(id);if(el){(el.closest('.f,.row3')||el).classList.add('bad');}});
   const o=document.getElementById('o-'+q.id);if(!bad.length&&o)o.classList.add('bad');
-  const first=bad.length&&document.getElementById(bad[0]);if(first&&first.focus&&first.tagName!=='LABEL'&&first.tagName!=='DIV')first.focus();
+  const first=bad.length&&document.getElementById(bad[0]);if(first&&first.focus&&first.tagName!=='LABEL'&&first.tagName!=='DIV')first.focus();else{const t=(first||e);const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-110)t.scrollIntoView({block:'center',behavior:'smooth'})}
   return false}
  e.classList.remove('on');return true;
 }
