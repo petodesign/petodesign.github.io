@@ -336,7 +336,7 @@ const stage=$('#stage');
 function intro(){return `<section class="step on hero" data-sec="intro"><div class="ava" data-b="avatar"><span class="ring"></span><img src="../img/peto-avatar.webp" alt=""></div><h1 data-b="title">يلا نبدأ <span class="gr">اللوجو بتاعك</span> صح</h1><p class="sub" data-b="text">شوية أسئلة بسيطة بتساعدنا نفهم البراند بتاعك كويس، عشان أول تصميم يكون قريب جدًا من اللي في دماغك.</p><div class="meta3" data-b="meta"><span>⏱ حوالي 7 دقايق</span><span>📝 ${TOTAL} سؤال</span><span>💾 إجاباتك بتتحفظ تلقائي</span></div><button class="btn big" id="start" data-b="cta" type="button">${Object.keys(A).length?'كمّل من مكانك ←':'ابدأ ←'}</button></section>`}
 function thanks(){return `<section class="step on hero" data-sec="done"><svg class="check" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="none" stroke="url(#g9)" stroke-width="4"/><path d="M34 57l14 14 28-30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g9"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2fb3"/></linearGradient></defs></svg><h1>شكرًا يا <span class="gr">${esc((A.contact&&A.contact.n||'').split(' ')[0])}</span>، وصلتنا إجاباتك!</h1><p class="sub">هنراجع البريف ونتواصل معاك على الواتساب أو الإيميل في أقرب وقت عشان نتفق على الخطوات الجاية.</p><div class="meta3"><a class="btn ghost" href="../" target="_blank" rel="noopener">شوف أعمال Peto ↗</a></div></section>`}
 function show(i,dir=1){
- cur=i;
+ cur=i;try{if(i>=0&&i<TOTAL)localStorage.setItem(KEY+'-step',i)}catch(e){}
  if(i<0){stage.innerHTML=intro();$('#nav').style.display='none'}
  else if(i>=TOTAL){stage.innerHTML=thanks();$('#nav').style.display='none';confetti()}
  else{const q=Q[i];stage.innerHTML=`<section class="step on${dir<0?' back':''}" data-sec="q${i+1}"><div class="qn" data-b="label">${String(i+1).padStart(2,'0')} / ${TOTAL}</div><h1 data-b="title">${q.h}</h1>${q.s?`<p class="sub" data-b="text">${q.s}</p>`:''}${body(q)}</section>`;
@@ -426,15 +426,16 @@ async function submit(){
  const payload={answers:rows(),company:A.name,email:A.contact.e,hp:val('hp')};
  if(FILE&&A.existing&&A.existing.c==='أيوه، عندنا لوجو')payload.file={name:FILE.name,type:FILE.type,data:FILE.data};
  try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(payload)});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
-  show(TOTAL);try{localStorage.removeItem(KEY)}catch(e){}FILE=null;
+  show(TOTAL);try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'-step')}catch(e){}FILE=null;
  }catch(e){btn.disabled=false;btn.textContent='ابعت البريف ✓';const er=$('#e-contact');er.textContent='حصلت مشكلة في الإرسال. اتأكد من النت وجرب تاني.';er.classList.add('on')}
 }
 
 /* ---------- nav + keys ---------- */
 $('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);
-stage.addEventListener('click',e=>{if(e.target.closest('#start'))show(0)});
+const resumeAt=()=>{let k=+(localStorage.getItem(KEY+'-step')||0);return Math.min(Math.max(0,k||0),TOTAL-1)};
+stage.addEventListener('click',e=>{if(e.target.closest('#start'))show(resumeAt())});
 addEventListener('keydown',e=>{
- if(cur<0&&e.key==='Enter'){show(0);return}
+ if(cur<0&&e.key==='Enter'){show(resumeAt());return}
  if(cur<0||cur>=TOTAL)return;
  const t=e.target;
  if(e.key==='Enter'){if(t.tagName==='TEXTAREA'&&!(e.ctrlKey||e.metaKey))return;if(t.tagName==='BUTTON')return;e.preventDefault();go(1);return}
